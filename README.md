@@ -37,6 +37,8 @@ The repo is organized around these layers:
 - `Shared`
   - Cross-cutting utilities such as helpers, extensions, and logging.
 
+The current template also includes an `App` project as the root application entry point.
+
 ## Source of truth
 
 Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
@@ -93,6 +95,7 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
 - `make module`
   - Runs `swift Scripts/GenerateModule.swift`
   - Creates a new module under `Projects/<Layer>/<ModuleName>`
+  - If the module already exists, the generator asks whether you want to overwrite it or skip it
 
 - `make dependency`
   - Runs `swift Scripts/NewDependency.swift`
@@ -146,6 +149,13 @@ The generator will:
 - Create `XCConfig/<ModuleName>/PROD.xcconfig`
 - Scaffold the selected targets from `Tuist/Templates`
 
+If a module with the same name already exists, you will see a prompt:
+
+- `n`
+  - Skip generation and keep the current files.
+- `y`
+  - Remove the existing module scaffold and generate it again.
+
 If you need a new Swift Package dependency, run `make dependency` after the package is added to `Package.swift`.
 
 ## End-to-end example
@@ -193,6 +203,23 @@ Projects/NetworkService/NetworkService
 Projects/Shared/Logging
 ```
 
+Typical folder roles:
+
+- `Projects/App`
+  - Root application target and app-specific resources.
+- `Projects/Feature`
+  - User-facing screens and flows.
+- `Projects/Domain`
+  - Business rules and domain entities.
+- `Projects/Core`
+  - Shared capability modules such as networking or storage infrastructure.
+- `Projects/Common`
+  - Shared UI components and design system pieces.
+- `Projects/NetworkService`
+  - API clients and service wrappers.
+- `Projects/Shared`
+  - Utilities, helpers, extensions, and logging.
+
 ## Environment behavior
 
 - Default environment is `DEV`
@@ -205,6 +232,7 @@ Projects/Shared/Logging
 - `tuist inspect dependencies --only implicit` should stay clean.
 - `Scripts/SwiftLintRunScript.sh` is used by dev builds when SwiftLint is available.
 - The repository defaults to iOS 16.0 in the environment helper, but `make init` can now regenerate it with a different minimum deployment target.
+- `make generate` expects valid project manifests under `Projects/**`.
 
 ## Template reference
 
@@ -217,3 +245,9 @@ Projects/Shared/Logging
 - `UITests`
 
 These templates are the reference for module bootstrapping.
+
+## Troubleshooting
+
+- If `make generate` reports a deployment target version error, run `make init` again and enter a valid version such as `16` or `16.0`.
+- If `make module` says the module already exists, choose a new module name or answer `y` to overwrite the existing scaffold.
+- If `tuist generate` fails after a module change, check whether `Plugin/DependencyPlugin/ProjectDescriptionHelpers/ModulePaths.swift` contains duplicate cases for the same module name.
