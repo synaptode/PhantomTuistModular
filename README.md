@@ -6,6 +6,8 @@ Tuist-based modular iOS template for feature-oriented apps with explicit boundar
 
 This repository gives you a clean starting point for a modular iOS app. Each module has a clear purpose and depends on other modules only through explicit Tuist wiring.
 
+The root application lives in `Projects/App`.
+
 ## Current Tuist setup
 
 - Tuist version: `4.203.1`
@@ -30,6 +32,8 @@ The repo is organized around these layers:
   - Shared capability modules such as networking, storage, or services.
 - `Common`
   - Shared UI modules, design system pieces, and reusable visual components.
+- `NetworkService`
+  - Networking layer modules for API clients, request infrastructure, and service wrappers.
 - `Shared`
   - Cross-cutting utilities such as helpers, extensions, and logging.
 
@@ -120,6 +124,7 @@ Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionH
    - `Core`
    - `Shared`
    - `Common`
+   - `NetworkService`
 3. Enter the module name.
 4. Answer the target prompts.
    - `Interface`
@@ -176,11 +181,12 @@ Projects/<Layer>/<ModuleName>
 Example modules:
 
 ```sh
+Projects/App
 Projects/Feature/AuthFeature
 Projects/Domain/AuthDomain
 Projects/Core/Networking
 Projects/Common/DesignSystem
-Projects/Core/NetworkService
+Projects/NetworkService/NetworkService
 Projects/Shared/Logging
 ```
 

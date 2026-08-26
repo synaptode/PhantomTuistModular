@@ -50,4 +50,14 @@ public extension TargetDependency {
             path: .relativeToCommon(target.rawValue)
         )
     }
+
+    static func networkService(
+        target: ModulePaths.NetworkService,
+        type: MicroTargetType = .sources
+    ) -> TargetDependency {
+        .project(
+            target: target.targetName(type: type),
+            path: .relativeToNetworkService(target.rawValue)
+        )
+    }
 }

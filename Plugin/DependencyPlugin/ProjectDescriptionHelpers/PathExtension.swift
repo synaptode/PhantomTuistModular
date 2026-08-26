@@ -16,6 +16,9 @@ public extension ProjectDescription.Path {
     static func relativeToCommon(_ path: String) -> Self {
         return .relativeToRoot("Projects/Common/\(path)")
     }
+    static func relativeToNetworkService(_ path: String) -> Self {
+        return .relativeToRoot("Projects/NetworkService/\(path)")
+    }
 }
 
 public extension TargetDependency {

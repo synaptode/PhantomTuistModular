@@ -7,6 +7,7 @@ public enum ModulePaths {
     case core(Core)
     case shared(Shared)
     case common(Common)
+    case networkService(NetworkService)
 }
 
 extension ModulePaths: MicroTargetPathConvertable {
@@ -16,7 +17,8 @@ extension ModulePaths: MicroTargetPathConvertable {
             let .domain(module as any MicroTargetPathConvertable),
             let .core(module as any MicroTargetPathConvertable),
             let .shared(module as any MicroTargetPathConvertable),
-            let .common(module as any MicroTargetPathConvertable):
+            let .common(module as any MicroTargetPathConvertable),
+            let .networkService(module as any MicroTargetPathConvertable):
             return module.targetName(type: type)
         }
     }
@@ -37,7 +39,6 @@ public extension ModulePaths {
 public extension ModulePaths {
     enum Core: String, MicroTargetPathConvertable {
         case CoreKit
-        case NetworkService
     }
 }
 
@@ -50,6 +51,12 @@ public extension ModulePaths {
 public extension ModulePaths {
     enum Common: String, MicroTargetPathConvertable {
         case DesignSystem
+    }
+}
+
+public extension ModulePaths {
+    enum NetworkService: String, MicroTargetPathConvertable {
+        case NetworkService
     }
 }
 
