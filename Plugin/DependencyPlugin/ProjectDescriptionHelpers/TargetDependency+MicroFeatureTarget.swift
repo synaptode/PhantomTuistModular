@@ -41,13 +41,13 @@ public extension TargetDependency {
         )
     }
 
-    static func userInterface(
-        target: ModulePaths.UserInterface,
+    static func common(
+        target: ModulePaths.Common,
         type: MicroTargetType = .sources
     ) -> TargetDependency {
         .project(
             target: target.targetName(type: type),
-            path: .relativeToUserInterface(target.rawValue)
+            path: .relativeToCommon(target.rawValue)
         )
     }
 }

@@ -12,7 +12,7 @@ enum LayerType: String {
     case domain = "Domain"
     case core = "Core"
     case shared = "Shared"
-    case userInterface = "UserInterface"
+    case common = "Common"
 }
 
 enum MicroTargetType: String {
@@ -243,7 +243,7 @@ func checkModuleInfo() -> Bool {
 
 // MARK: - Starting point
 
-print("Enter layer name\n(Feature | Domain | Core | Shared | UserInterface)", terminator: " : ")
+print("Enter layer name\n(Feature | Domain | Core | Shared | Common)", terminator: " : ")
 let layerInput = readLine()
 guard
     let layerInput,

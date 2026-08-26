@@ -13,8 +13,8 @@ public extension ProjectDescription.Path {
     static func relativeToShared(_ path: String) -> Self {
         return .relativeToRoot("Projects/Shared/\(path)")
     }
-    static func relativeToUserInterface(_ path: String) -> Self {
-        return .relativeToRoot("Projects/UserInterface/\(path)")
+    static func relativeToCommon(_ path: String) -> Self {
+        return .relativeToRoot("Projects/Common/\(path)")
     }
 }
 

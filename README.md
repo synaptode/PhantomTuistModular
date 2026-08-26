@@ -28,7 +28,7 @@ The repo is organized around these layers:
   - Business rules and domain logic.
 - `Core`
   - Shared capability modules such as networking, storage, or services.
-- `UserInterface`
+- `Common`
   - Shared UI modules, design system pieces, and reusable visual components.
 - `Shared`
   - Cross-cutting utilities such as helpers, extensions, and logging.
@@ -119,7 +119,7 @@ Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionH
    - `Domain`
    - `Core`
    - `Shared`
-   - `UserInterface`
+   - `Common`
 3. Enter the module name.
 4. Answer the target prompts.
    - `Interface`
@@ -179,7 +179,8 @@ Example modules:
 Projects/Feature/AuthFeature
 Projects/Domain/AuthDomain
 Projects/Core/Networking
-Projects/UserInterface/DesignSystem
+Projects/Common/DesignSystem
+Projects/Core/NetworkService
 Projects/Shared/Logging
 ```
 
