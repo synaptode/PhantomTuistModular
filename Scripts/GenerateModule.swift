@@ -36,6 +36,70 @@ let fileManager = FileManager.default
 let currentPath = "./"
 let bash = Bash()
 
+func moduleProjectPath(for moduleName: String) -> String {
+    "Projects/\(layer.rawValue)/\(moduleName)"
+}
+
+func moduleXCConfigPath(for moduleName: String) -> String {
+    "XCConfig/\(moduleName)"
+}
+
+func modulePathsFilePath() -> String {
+    currentPath + "Plugin/DependencyPlugin/ProjectDescriptionHelpers/ModulePaths.swift"
+}
+
+func moduleCaseLine(for moduleName: String) -> String {
+    "        case \(moduleName)\n"
+}
+
+func modulePathsSectionHeader() -> String {
+    "public extension ModulePaths {\n    enum \(layer.rawValue): String, MicroTargetPathConvertable {\n"
+}
+
+func moduleAlreadyExists(moduleName: String) -> Bool {
+    if fileManager.fileExists(atPath: moduleProjectPath(for: moduleName)) {
+        return true
+    }
+
+    if fileManager.fileExists(atPath: moduleXCConfigPath(for: moduleName)) {
+        return true
+    }
+
+    guard let modulePathsContent = try? String(contentsOfFile: modulePathsFilePath(), encoding: .utf8) else {
+        return false
+    }
+
+    guard let sectionStart = modulePathsContent.range(of: modulePathsSectionHeader()) else {
+        return false
+    }
+
+    let sectionEnd = modulePathsContent[sectionStart.upperBound...].range(of: "\npublic extension ModulePaths {\n")?.lowerBound
+        ?? modulePathsContent.endIndex
+    let sectionContent = modulePathsContent[sectionStart.upperBound..<sectionEnd]
+    return sectionContent.contains(moduleCaseLine(for: moduleName))
+}
+
+func failIfModuleAlreadyExists(moduleName: String) {
+    if moduleAlreadyExists(moduleName: moduleName) {
+        print("")
+        print("Module \(moduleName) already exists.")
+        print("Overwrite it? (y\\n, default = n)", terminator: " : ")
+        let shouldOverwrite = readLine()?.lowercased() == "y"
+
+        if !shouldOverwrite {
+            exit(0)
+        }
+
+        removeExistingModuleArtifacts(moduleName: moduleName)
+    }
+}
+
+func removeExistingModuleArtifacts(moduleName: String) {
+    removeItemIfExists(path: moduleProjectPath(for: moduleName))
+    removeItemIfExists(path: moduleXCConfigPath(for: moduleName))
+    removeModulePathEntry(moduleName: moduleName)
+}
+
 func registerModuleDependency() {
     registerModulePaths()
     makeProjectDirectory()
@@ -88,20 +152,62 @@ func targetDependency(_ name: String) -> String {
 }
 
 func registerModulePaths() {
+    guard (try? String(contentsOfFile: modulePathsFilePath(), encoding: .utf8)) != nil else {
+        fatalError("❌ Failed to read ModulePaths.swift")
+    }
+
+    guard !moduleAlreadyExists(moduleName: moduleName) else {
+        print("Module \(moduleName) is already registered in ModulePaths.swift")
+        exit(1)
+    }
+
     updateFileContent(
-        filePath: currentPath + "Plugin/DependencyPlugin/ProjectDescriptionHelpers/ModulePaths.swift",
+        filePath: modulePathsFilePath(),
         finding: "enum \(layer.rawValue): String, MicroTargetPathConvertable {\n",
         inserting: "        case \(moduleName)\n"
     )
     print("Register \(moduleName) to ModulePaths.swift")
 }
 
+func removeModulePathEntry(moduleName: String) {
+    guard let modulePathsContent = try? String(contentsOfFile: modulePathsFilePath(), encoding: .utf8) else {
+        fatalError("❌ Failed to read ModulePaths.swift")
+    }
+
+    guard let sectionStart = modulePathsContent.range(of: modulePathsSectionHeader()) else {
+        return
+    }
+
+    let sectionEnd = modulePathsContent[sectionStart.upperBound...].range(of: "\npublic extension ModulePaths {\n")?.lowerBound
+        ?? modulePathsContent.endIndex
+    let sectionRange = sectionStart.upperBound..<sectionEnd
+    var sectionContent = String(modulePathsContent[sectionRange])
+
+    guard let lineRange = sectionContent.range(of: moduleCaseLine(for: moduleName)) else {
+        return
+    }
+
+    sectionContent.removeSubrange(lineRange)
+    let updatedContent = String(modulePathsContent[..<sectionRange.lowerBound]) + sectionContent + String(modulePathsContent[sectionRange.upperBound...])
+    writeContentInFile(path: modulePathsFilePath(), content: updatedContent)
+}
+
+func removeItemIfExists(path: String) {
+    if fileManager.fileExists(atPath: path) {
+        do {
+            try fileManager.removeItem(atPath: path)
+        } catch {
+            fatalError("❌ failed to remove existing item: \(path)")
+        }
+    }
+}
+
 func registerXCConfig() {
-    makeDirectory(path: currentPath + "XCConfig/\(moduleName)")
+    makeDirectory(path: moduleXCConfigPath(for: moduleName))
     let xcconfigContent = "#include \"../Shared.xcconfig\""
     for configuration in ["DEV", "STAGE", "PROD"] {
         writeContentInFile(
-            path: currentPath + "XCConfig/\(moduleName)/\(configuration).xcconfig",
+            path: "\(moduleXCConfigPath(for: moduleName))/\(configuration).xcconfig",
             content: xcconfigContent
         )
     }
@@ -128,13 +234,13 @@ let project = Project.module(
 
 """
     writeContentInFile(
-        path: currentPath + "Projects/\(layer.rawValue)/\(moduleName)/Project.swift",
+        path: "\(moduleProjectPath(for: moduleName))/Project.swift",
         content: projectSwift
     )
 }
 
 func makeProjectDirectory() {
-    makeDirectory(path: currentPath + "Projects/\(layer.rawValue)/\(moduleName)")
+    makeDirectory(path: moduleProjectPath(for: moduleName))
 }
 
 func makeSourceScaffold() {
@@ -191,6 +297,8 @@ func makeModuleInfo() -> ModuleInfo {
     }
     let moduleName = moduleNameUnwrapping
     print("Module name: \(moduleName)\n")
+
+    failIfModuleAlreadyExists(moduleName: moduleName)
 
     print("This module has a 'Interface' Target? (y\\n, default = n)", terminator: " : ")
     let hasInterface = readLine()?.lowercased() == "y"
@@ -264,7 +372,7 @@ repeat {
     hasUITests = moduleInfo.hasUITests
 }
 while checkModuleInfo()
-        
+
 registerModuleDependency()
 
 print("✅ Module is created successfully!")

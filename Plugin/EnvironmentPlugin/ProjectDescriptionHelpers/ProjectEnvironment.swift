@@ -12,7 +12,6 @@ public struct ProjectEnvironment {
     public let destinations: Destinations
     public let minimumDeploymentTarget: String
     public let uiFramework: UIFramework
-    public let deploymentTargets: DeploymentTargets
     public let baseSetting: SettingsDictionary
 }
 
@@ -22,6 +21,5 @@ public let env = ProjectEnvironment(
     destinations: [.iPhone, .iPad],
     minimumDeploymentTarget: "16.0",
     uiFramework: .uiKit,
-    deploymentTargets: .iOS("16.0"),
     baseSetting: [:]
 )

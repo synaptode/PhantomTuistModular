@@ -79,6 +79,17 @@ func parsedVersionComponents(_ version: String) -> [Int] {
     version.split(separator: ".").compactMap { Int($0) }
 }
 
+func normalizedDeploymentTarget(_ version: String) -> String {
+    let trimmed = version.trimmingCharacters(in: .whitespacesAndNewlines)
+    let components = trimmed.split(separator: ".", omittingEmptySubsequences: false)
+
+    if components.count == 1, Int(components[0]) != nil {
+        return "\(trimmed).0"
+    }
+
+    return trimmed
+}
+
 func isVersion(_ version: String, greaterThanOrEqualTo minimum: String) -> Bool {
     let versionComponents = parsedVersionComponents(version)
     let minimumComponents = parsedVersionComponents(minimum)
@@ -108,6 +119,7 @@ func uiFramework(from value: String) -> UIFramework? {
 }
 
 func envString(projectName: String, organizationName: String, minimumDeploymentTarget: String, uiFramework: UIFramework) -> String {
+    let normalizedDeploymentTarget = normalizedDeploymentTarget(minimumDeploymentTarget)
     return """
 import Foundation
 import ProjectDescription
@@ -123,7 +135,6 @@ public struct ProjectEnvironment {
     public let destinations: Destinations
     public let minimumDeploymentTarget: String
     public let uiFramework: UIFramework
-    public let deploymentTargets: DeploymentTargets
     public let baseSetting: SettingsDictionary
 }
 
@@ -131,9 +142,8 @@ public let env = ProjectEnvironment(
     name: "\(projectName)",
     organizationName: "\(organizationName)",
     destinations: [.iPhone, .iPad],
-    minimumDeploymentTarget: "\(minimumDeploymentTarget)",
+    minimumDeploymentTarget: "\(normalizedDeploymentTarget)",
     uiFramework: .\(uiFramework.generatedCaseName),
-    deploymentTargets: .iOS("\(minimumDeploymentTarget)"),
     baseSetting: [:]
 )
 """
@@ -377,6 +387,8 @@ guard minimumDeploymentTarget.split(separator: ".").allSatisfy({ Int($0) != nil 
     fatalError("Minimum deployment target must be a version like 16.0")
 }
 
+let normalizedMinimumDeploymentTarget = normalizedDeploymentTarget(minimumDeploymentTarget)
+
 let uiFrameworkInput = prompt("Choose UI framework (SwiftUI/UIKit)", default: "UIKit")
 guard let uiFramework = uiFramework(from: uiFrameworkInput) else {
     fatalError("UI framework must be SwiftUI or UIKit")
@@ -385,13 +397,13 @@ guard let uiFramework = uiFramework(from: uiFrameworkInput) else {
 makeEnv(
     projectName: projectName,
     organizationName: organizationName,
-    minimumDeploymentTarget: minimumDeploymentTarget,
+    minimumDeploymentTarget: normalizedMinimumDeploymentTarget,
     uiFramework: uiFramework
 )
 bootstrapAppIfNeeded(
     projectName: projectName,
     organizationName: organizationName,
-    minimumDeploymentTarget: minimumDeploymentTarget,
+    minimumDeploymentTarget: normalizedMinimumDeploymentTarget,
     uiFramework: uiFramework
 )
 

@@ -18,7 +18,7 @@ public struct TargetSpec: Configurable {
         destinations: Destinations = env.destinations,
         product: Product = .staticLibrary,
         bundleId: String? = nil,
-        deploymentTargets: DeploymentTargets? = env.deploymentTargets,
+        deploymentTargets: DeploymentTargets? = .iOS(normalizedDeploymentTarget(env.minimumDeploymentTarget)),
         infoPlist: InfoPlist = .default,
         sources: SourceFilesList? = .sources,
         resources: ResourceFileElements? = nil,
@@ -58,4 +58,15 @@ public struct TargetSpec: Configurable {
             ),
         )
     }
+}
+
+public func normalizedDeploymentTarget(_ value: String) -> String {
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    let components = trimmed.split(separator: ".", omittingEmptySubsequences: false)
+
+    if components.count == 1, Int(components[0]) != nil {
+        return "\(trimmed).0"
+    }
+
+    return trimmed
 }

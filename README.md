@@ -58,6 +58,7 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
    - If `Projects` is still empty, this also bootstraps a minimal `App` project so `tuist generate` has a project to load.
    - Choose `SwiftUI` when you want a SwiftUI starter app. This requires a minimum deployment target of iOS 14.0 or newer.
    - Choose `UIKit` when you want the UIKit starter app.
+   - You can enter `16` or `16.0`; the initializer normalizes it to `16.0` before writing the environment file.
 
 2. Set signing information.
    - Run `make signing`
