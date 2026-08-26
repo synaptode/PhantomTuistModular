@@ -1,0 +1,61 @@
+import ConfigurationPlugin
+import EnvironmentPlugin
+import ProjectDescription
+
+public struct TargetSpec: Configurable {
+    public var destinations: Destinations
+    public var product: Product
+    public var bundleId: String?
+    public var deploymentTargets: DeploymentTargets?
+    public var infoPlist: InfoPlist?
+    public var sources: SourceFilesList?
+    public var resources: ResourceFileElements?
+    public var scripts: [TargetScript]
+    public var dependencies: [TargetDependency]
+    public var settings: Settings?
+
+    public init(
+        destinations: Destinations = env.destinations,
+        product: Product = .staticLibrary,
+        bundleId: String? = nil,
+        deploymentTargets: DeploymentTargets? = env.deploymentTargets,
+        infoPlist: InfoPlist = .default,
+        sources: SourceFilesList? = .sources,
+        resources: ResourceFileElements? = nil,
+        scripts: [TargetScript] = generateEnvironmentScripts,
+        dependencies: [TargetDependency] = [],
+        settings: Settings? = nil
+    ) {
+        self.destinations = destinations
+        self.product = product
+        self.bundleId = bundleId
+        self.deploymentTargets = deploymentTargets
+        self.infoPlist = infoPlist
+        self.sources = sources
+        self.resources = resources
+        self.scripts = scripts
+        self.dependencies = dependencies
+        self.settings = settings
+    }
+
+    func toTarget(with name: String, product: Product? = nil) -> Target {
+        Target.target(
+            name: name,
+            destinations: destinations,
+            product: product ?? self.product,
+            bundleId: bundleId ?? "\(env.organizationName).\(name)",
+            deploymentTargets: deploymentTargets,
+            infoPlist: infoPlist,
+            sources: sources,
+            resources: resources,
+            scripts: scripts,
+            dependencies: dependencies,
+            settings: settings ?? .settings(
+                base: env.baseSetting
+                    .merging((product ?? self.product) == .framework ? .allLoadLDFlags : .ldFlags),
+                configurations: .default,
+                defaultSettings: .recommended
+            ),
+        )
+    }
+}

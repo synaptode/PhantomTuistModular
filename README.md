@@ -1,0 +1,209 @@
+# PhantomTuistModular
+
+Tuist-based modular iOS template for feature-oriented apps with explicit boundaries between layers.
+
+## What this repository is for
+
+This repository gives you a clean starting point for a modular iOS app. Each module has a clear purpose and depends on other modules only through explicit Tuist wiring.
+
+## Current Tuist setup
+
+- Tuist version: `4.203.1`
+- Root manifest: [`Tuist.swift`](./Tuist.swift)
+- Workspace manifest: [`Workspace.swift`](./Workspace.swift)
+- Local plugins:
+  - [`Plugin/DependencyPlugin`](./Plugin/DependencyPlugin)
+  - [`Plugin/ConfigurationPlugin`](./Plugin/ConfigurationPlugin)
+  - [`Plugin/EnvironmentPlugin`](./Plugin/EnvironmentPlugin)
+
+The root manifest enables `enforceExplicitDependencies`, so module relationships stay visible instead of being implied.
+
+## Architecture overview
+
+The repo is organized around these layers:
+
+- `Feature`
+  - User-facing flows and screens.
+- `Domain`
+  - Business rules and domain logic.
+- `Core`
+  - Shared capability modules such as networking, storage, or services.
+- `UserInterface`
+  - Shared UI modules, design system pieces, and reusable visual components.
+- `Shared`
+  - Cross-cutting utilities such as helpers, extensions, and logging.
+
+## Source of truth
+
+Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
+
+`Scripts/GenerateModule.swift` uses those templates to create modules. The duplicate template plugin was removed so the template source stays in one place.
+
+## Prerequisites
+
+- macOS
+- Xcode
+- `mise`
+- Tuist installed through `mise`
+
+## Setup
+
+1. Set project metadata.
+   - Run `make init`
+   - Enter the project name and organization name when prompted.
+
+2. Set signing information.
+   - Run `make signing`
+   - Enter your Apple Developer Team ID when prompted.
+
+3. Generate the Xcode project and workspace.
+   - Run `make generate`
+
+## Common commands
+
+- `make init`
+  - Runs `swift Scripts/InitEnvironment.swift`
+  - Writes project metadata into `Plugin/EnvironmentPlugin/ProjectDescriptionHelpers/ProjectEnvironment.swift`
+
+- `make signing`
+  - Runs `swift Scripts/CodeSigning.swift`
+  - Writes signing settings into `Tuist/ProjectDescriptionHelpers/SettingsDictionary/CodeSign.swift`
+
+- `make generate`
+  - Runs `tuist install`
+  - Runs `tuist generate`
+
+- `make ci_generate`
+  - Runs `tuist install`
+  - Runs `TUIST_ENV=CI tuist generate`
+
+- `make cd_generate`
+  - Runs `tuist install`
+  - Runs `TUIST_ENV=CD tuist generate`
+
+- `make module`
+  - Runs `swift Scripts/GenerateModule.swift`
+  - Creates a new module under `Projects/<Layer>/<ModuleName>`
+
+- `make dependency`
+  - Runs `swift Scripts/NewDependency.swift`
+  - Adds a new Swift Package dependency and its helper entry
+
+- `make clean`
+  - Deletes generated `.xcodeproj` and `.xcworkspace` files
+
+- `make reset`
+  - Runs `tuist clean`
+  - Deletes generated `.xcodeproj` and `.xcworkspace` files
+
+## Module generation flow
+
+`make module` asks for:
+
+- Layer
+- Module name
+- Whether the module needs:
+  - Interface target
+  - Testing target
+  - Unit test target
+  - UI test target
+  - Demo app target
+
+Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionHelpers` and dependency helpers in `Plugin/DependencyPlugin`.
+
+## How to add a new module
+
+1. Run `make module`.
+2. Enter a layer name:
+   - `Feature`
+   - `Domain`
+   - `Core`
+   - `Shared`
+   - `UserInterface`
+3. Enter the module name.
+4. Answer the target prompts.
+   - `Interface`
+   - `Testing`
+   - `UnitTests`
+   - `UITests`
+   - `Demo`
+5. Review the generated files.
+
+The generator will:
+
+- Create `Projects/<Layer>/<ModuleName>/Project.swift`
+- Register the module in `Plugin/DependencyPlugin/ProjectDescriptionHelpers/ModulePaths.swift`
+- Create `XCConfig/<ModuleName>/DEV.xcconfig`
+- Create `XCConfig/<ModuleName>/STAGE.xcconfig`
+- Create `XCConfig/<ModuleName>/PROD.xcconfig`
+- Scaffold the selected targets from `Tuist/Templates`
+
+If you need a new Swift Package dependency, run `make dependency` after the package is added to `Package.swift`.
+
+## End-to-end example
+
+Example: create a feature module named `AuthFeature`.
+
+1. Run `make module`.
+2. Enter `Feature` as the layer.
+3. Enter `AuthFeature` as the module name.
+4. Choose the targets you need.
+   - For a standard feature module, the usual choices are:
+     - `Interface`
+     - `Testing`
+     - `UnitTests`
+     - `Demo`
+
+After generation, you should see:
+
+- `Projects/Feature/AuthFeature/Project.swift`
+- `Projects/Feature/AuthFeature` source and test scaffolding from `Tuist/Templates`
+- `XCConfig/AuthFeature/DEV.xcconfig`
+- `XCConfig/AuthFeature/STAGE.xcconfig`
+- `XCConfig/AuthFeature/PROD.xcconfig`
+- A new entry in `Plugin/DependencyPlugin/ProjectDescriptionHelpers/ModulePaths.swift`
+
+If the module needs Swift Package dependencies, add them first, then run `make dependency` so the helper entry stays in sync.
+
+## Generated structure
+
+Modules live under:
+
+```sh
+Projects/<Layer>/<ModuleName>
+```
+
+Example modules:
+
+```sh
+Projects/Feature/AuthFeature
+Projects/Domain/AuthDomain
+Projects/Core/Networking
+Projects/UserInterface/DesignSystem
+Projects/Shared/Logging
+```
+
+## Environment behavior
+
+- Default environment is `DEV`
+- `TUIST_ENV=CI` disables dev-only scripts such as SwiftLint
+- `TUIST_ENV=CD` also disables dev-only scripts
+
+## Notes
+
+- `tuist inspect dependencies --only implicit` should stay clean.
+- `Scripts/SwiftLintRunScript.sh` is used by dev builds when SwiftLint is available.
+- The repository currently assumes iOS 16.0 deployment targets in the environment helper.
+
+## Template reference
+
+`Tuist/Templates` currently contains:
+
+- `Demo`
+- `Interface`
+- `Sources`
+- `Testing`
+- `Tests`
+- `UITests`
+
+These templates are the reference for module bootstrapping.
