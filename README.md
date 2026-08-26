@@ -54,8 +54,10 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
 
 1. Set project metadata.
    - Run `make init`
-   - Enter the project name and organization name when prompted.
+   - Enter the project name, organization name, minimum deployment target, and UI framework when prompted.
    - If `Projects` is still empty, this also bootstraps a minimal `App` project so `tuist generate` has a project to load.
+   - Choose `SwiftUI` when you want a SwiftUI starter app. This requires a minimum deployment target of iOS 14.0 or newer.
+   - Choose `UIKit` when you want the UIKit starter app.
 
 2. Set signing information.
    - Run `make signing`
@@ -68,7 +70,8 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
 
 - `make init`
   - Runs `swift Scripts/InitEnvironment.swift`
-  - Writes project metadata into `Plugin/EnvironmentPlugin/ProjectDescriptionHelpers/ProjectEnvironment.swift`
+  - Writes project metadata, minimum deployment target, and UI framework into `Plugin/EnvironmentPlugin/ProjectDescriptionHelpers/ProjectEnvironment.swift`
+  - Bootstraps a starter app in `Projects/App` when no project manifests exist yet
 
 - `make signing`
   - Runs `swift Scripts/CodeSigning.swift`
@@ -194,12 +197,13 @@ Projects/Shared/Logging
 - Default environment is `DEV`
 - `TUIST_ENV=CI` disables dev-only scripts such as SwiftLint
 - `TUIST_ENV=CD` also disables dev-only scripts
+- `make init` now asks for the minimum deployment target and the UI framework before generating the starter app scaffold
 
 ## Notes
 
 - `tuist inspect dependencies --only implicit` should stay clean.
 - `Scripts/SwiftLintRunScript.sh` is used by dev builds when SwiftLint is available.
-- The repository currently assumes iOS 16.0 deployment targets in the environment helper.
+- The repository defaults to iOS 16.0 in the environment helper, but `make init` can now regenerate it with a different minimum deployment target.
 
 ## Template reference
 
