@@ -22,7 +22,6 @@ enum MicroTargetType: String {
     case testing = "Testing"
     case unitTest = "Tests"
     case uiTest = "UITests"
-    case demo = "Demo"
 }
 
 struct ModuleInfo {
@@ -31,7 +30,6 @@ struct ModuleInfo {
     let hasTesting: Bool
     let hasUnitTests: Bool
     let hasUITests: Bool
-    let hasDemo: Bool
 }
 
 let fileManager = FileManager.default
@@ -45,7 +43,7 @@ func registerModuleDependency() {
 
     let layerPrefix = layer.rawValue.lowercased()
     let moduleEnum = ".\(layerPrefix)(.\(moduleName))"
-    let baseTestDependency = targetDependency(hasDemo ? "\(moduleName)DemoApp" : moduleName)
+    let baseTestDependency = targetDependency(moduleName)
     let testTargetDependencies = hasTesting ?
         [baseTestDependency, targetDependency("\(moduleName)Testing")] :
         [baseTestDependency]
@@ -63,8 +61,10 @@ func registerModuleDependency() {
     targetLines.append(implementsLine)
     if hasTesting {
         makeScaffold(target: .testing)
-        let interfaceDependency = ".\(layerPrefix)(target: .\(moduleName), type: .interface)"
-        targetLines.append(".testing(module: \(moduleEnum), dependencies: [\n\(tab(3))\(interfaceDependency)\n\(tab(2))])")
+        let testingDependency = hasInterface ?
+            ".\(layerPrefix)(target: .\(moduleName), type: .interface)" :
+            ".\(layerPrefix)(target: .\(moduleName))"
+        targetLines.append(".testing(module: \(moduleEnum), dependencies: [\n\(tab(3))\(testingDependency)\n\(tab(2))])")
     }
     if hasUnitTests {
         makeScaffold(target: .unitTest)
@@ -73,10 +73,6 @@ func registerModuleDependency() {
     if hasUITests {
         makeScaffold(target: .uiTest)
         targetLines.append(".uiTests(module: \(moduleEnum), dependencies: [\n\(tab(3))\(testTargetDependencies.joined(separator: ",\n\(tab(3))"))\n\(tab(2))])")
-    }
-    if hasDemo {
-        makeScaffold(target: .demo)
-        targetLines.append(".demo(module: \(moduleEnum), dependencies: [\n\(tab(3))\(testTargetDependencies.joined(separator: ",\n\(tab(3))"))\n\(tab(2))])")
     }
     let targetString = "[\n\(tab(2))" + targetLines.joined(separator: ",\n\(tab(2))") + "\n\(tab(1))]"
     makeProjectSwift(targetString: targetString)
@@ -113,7 +109,7 @@ func registerXCConfig() {
 
 func makeDirectory(path: String) {
     do {
-        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: false, attributes: nil)
+        try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
     } catch {
         fatalError("❌ failed to create directory: \(path)")
     }
@@ -208,16 +204,12 @@ func makeModuleInfo() -> ModuleInfo {
     print("This module has a 'UITests' Target? (y\\n, default = n)", terminator: " : ")
     let hasUITests = readLine()?.lowercased() == "y"
 
-    print("This module has a 'Demo' Target? (y\\n, default = n)", terminator: " : ")
-    let hasDemo = readLine()?.lowercased() == "y"
-    
     return ModuleInfo(
         moduleName: moduleName,
         hasInterface: hasInterface,
         hasTesting: hasTesting,
         hasUnitTests: hasUnitTests,
-        hasUITests: hasUITests,
-        hasDemo: hasDemo
+        hasUITests: hasUITests
     )
 }
 
@@ -227,7 +219,7 @@ func checkModuleInfo() -> Bool {
     print("Is this the correct module information you are generating? (y\\n, default = y)")
     print("Layer: \(layer.rawValue)")
     print("Module name: \(moduleName)")
-    print("interface: \(hasInterface), testing: \(hasTesting), unitTests: \(hasUnitTests), uiTests: \(hasUITests), demo: \(hasDemo)")
+    print("interface: \(hasInterface), testing: \(hasTesting), unitTests: \(hasUnitTests), uiTests: \(hasUITests)")
     print("------------------------------------------------------------------------------------------------------------------------")
     
     guard var checkInput = readLine() else {
@@ -262,7 +254,6 @@ var hasInterface: Bool = false
 var hasTesting: Bool = false
 var hasUnitTests: Bool = false
 var hasUITests: Bool = false
-var hasDemo: Bool = false
 
 repeat {
     let moduleInfo = makeModuleInfo()
@@ -271,7 +262,6 @@ repeat {
     hasTesting = moduleInfo.hasTesting
     hasUnitTests = moduleInfo.hasUnitTests
     hasUITests = moduleInfo.hasUITests
-    hasDemo = moduleInfo.hasDemo
 }
 while checkModuleInfo()
         

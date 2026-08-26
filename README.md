@@ -55,6 +55,7 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
 1. Set project metadata.
    - Run `make init`
    - Enter the project name and organization name when prompted.
+   - If `Projects` is still empty, this also bootstraps a minimal `App` project so `tuist generate` has a project to load.
 
 2. Set signing information.
    - Run `make signing`
@@ -111,7 +112,6 @@ Module scaffolding lives in [`Tuist/Templates`](./Tuist/Templates).
   - Testing target
   - Unit test target
   - UI test target
-  - Demo app target
 
 Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionHelpers` and dependency helpers in `Plugin/DependencyPlugin`.
 
@@ -131,7 +131,6 @@ Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionH
    - `Testing`
    - `UnitTests`
    - `UITests`
-   - `Demo`
 5. Review the generated files.
 
 The generator will:
@@ -157,7 +156,7 @@ Example: create a feature module named `AuthFeature`.
      - `Interface`
      - `Testing`
      - `UnitTests`
-     - `Demo`
+     - `UITests`
 
 After generation, you should see:
 
@@ -206,7 +205,6 @@ Projects/Shared/Logging
 
 `Tuist/Templates` currently contains:
 
-- `Demo`
 - `Interface`
 - `Sources`
 - `Testing`
