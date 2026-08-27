@@ -8,6 +8,8 @@ public enum ModulePaths {
     case shared(Shared)
     case common(Common)
     case networkService(NetworkService)
+    case navigations(Navigations)
+    case mainAssembly(MainAssembly)
 }
 
 extension ModulePaths: MicroTargetPathConvertable {
@@ -18,7 +20,9 @@ extension ModulePaths: MicroTargetPathConvertable {
             let .core(module as any MicroTargetPathConvertable),
             let .shared(module as any MicroTargetPathConvertable),
             let .common(module as any MicroTargetPathConvertable),
-            let .networkService(module as any MicroTargetPathConvertable):
+            let .networkService(module as any MicroTargetPathConvertable),
+            let .navigations(module as any MicroTargetPathConvertable),
+            let .mainAssembly(module as any MicroTargetPathConvertable):
             return module.targetName(type: type)
         }
     }
@@ -57,6 +61,18 @@ public extension ModulePaths {
 public extension ModulePaths {
     enum NetworkService: String, MicroTargetPathConvertable {
         case NetworkService
+    }
+}
+
+public extension ModulePaths {
+    enum Navigations: String, MicroTargetPathConvertable {
+        case BaseNavigations
+    }
+}
+
+public extension ModulePaths {
+    enum MainAssembly: String, MicroTargetPathConvertable {
+        case BaseMainAssembly
     }
 }
 

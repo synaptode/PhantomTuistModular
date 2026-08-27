@@ -19,6 +19,12 @@ public extension ProjectDescription.Path {
     static func relativeToNetworkService(_ path: String) -> Self {
         return .relativeToRoot("Projects/NetworkService/\(path)")
     }
+    static func relativeToNavigations(_ path: String) -> Self {
+        return .relativeToRoot("Projects/Navigations/\(path)")
+    }
+    static func relativeToMainAssembly(_ path: String) -> Self {
+        return .relativeToRoot("Projects/MainAssembly/\(path)")
+    }
 }
 
 public extension TargetDependency {

@@ -60,4 +60,24 @@ public extension TargetDependency {
             path: .relativeToNetworkService(target.rawValue)
         )
     }
+
+    static func navigations(
+        target: ModulePaths.Navigations,
+        type: MicroTargetType = .sources
+    ) -> TargetDependency {
+        .project(
+            target: target.targetName(type: type),
+            path: .relativeToNavigations(target.rawValue)
+        )
+    }
+
+    static func mainAssembly(
+        target: ModulePaths.MainAssembly,
+        type: MicroTargetType = .sources
+    ) -> TargetDependency {
+        .project(
+            target: target.targetName(type: type),
+            path: .relativeToMainAssembly(target.rawValue)
+        )
+    }
 }

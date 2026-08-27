@@ -52,7 +52,12 @@ public struct TargetSpec: Configurable {
             dependencies: dependencies,
             settings: settings ?? .settings(
                 base: env.baseSetting
-                    .merging((product ?? self.product) == .framework ? .allLoadLDFlags : .ldFlags),
+                    .merging((product ?? self.product) == .framework ? .allLoadLDFlags : .ldFlags)
+                    .merging([
+                        // Tuist 4.118 emits cross-project static-library paths as framework paths.
+                        // Swift also needs those directories as import search paths on Xcode 26.
+                        "SWIFT_INCLUDE_PATHS": "$(inherited) $(FRAMEWORK_SEARCH_PATHS)"
+                    ]),
                 configurations: .default,
                 defaultSettings: .recommended
             ),

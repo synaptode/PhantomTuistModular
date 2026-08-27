@@ -14,6 +14,8 @@ enum LayerType: String {
     case shared = "Shared"
     case common = "Common"
     case networkService = "NetworkService"
+    case navigations = "Navigations"
+    case mainAssembly = "MainAssembly"
 }
 
 enum MicroTargetType: String {
@@ -54,6 +56,15 @@ func moduleCaseLine(for moduleName: String) -> String {
 
 func modulePathsSectionHeader() -> String {
     "public extension ModulePaths {\n    enum \(layer.rawValue): String, MicroTargetPathConvertable {\n"
+}
+
+func layerDependencyName() -> String {
+    let rawValue = layer.rawValue
+    guard let firstCharacter = rawValue.first else {
+        return rawValue
+    }
+
+    return firstCharacter.lowercased() + rawValue.dropFirst()
 }
 
 func moduleAlreadyExists(moduleName: String) -> Bool {
@@ -105,7 +116,7 @@ func registerModuleDependency() {
     makeProjectDirectory()
     registerXCConfig()
 
-    let layerPrefix = layer.rawValue.lowercased()
+    let layerPrefix = layerDependencyName()
     let moduleEnum = ".\(layerPrefix)(.\(moduleName))"
     let baseTestDependency = targetDependency(moduleName)
     let testTargetDependencies = hasTesting ?
@@ -344,7 +355,7 @@ func checkModuleInfo() -> Bool {
 
 // MARK: - Starting point
 
-print("Enter layer name\n(Feature | Domain | Core | Shared | Common | NetworkService)", terminator: " : ")
+print("Enter layer name\n(Feature | Domain | Core | Shared | Common | NetworkService | Navigations | MainAssembly)", terminator: " : ")
 let layerInput = readLine()
 guard
     let layerInput,

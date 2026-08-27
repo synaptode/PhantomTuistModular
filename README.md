@@ -36,6 +36,10 @@ The repo is organized around these layers:
   - Networking layer modules for API clients, request infrastructure, and service wrappers.
 - `Shared`
   - Cross-cutting utilities such as helpers, extensions, and logging.
+- `Navigations`
+  - Shared navigation flow modules and route coordination.
+- `MainAssembly`
+  - Top-level app composition modules that wire the root feature set together.
 
 The current template also includes an `App` project as the root application entry point.
 
@@ -126,12 +130,14 @@ Generated targets are wired through shared helpers in `Tuist/ProjectDescriptionH
 
 1. Run `make module`.
 2. Enter a layer name:
-   - `Feature`
-   - `Domain`
-   - `Core`
-   - `Shared`
-   - `Common`
-   - `NetworkService`
+    - `Feature`
+    - `Domain`
+    - `Core`
+    - `Shared`
+    - `Common`
+    - `NetworkService`
+    - `Navigations`
+    - `MainAssembly`
 3. Enter the module name.
 4. Answer the target prompts.
    - `Interface`
@@ -200,6 +206,8 @@ Projects/Domain/AuthDomain
 Projects/Core/Networking
 Projects/Common/DesignSystem
 Projects/NetworkService/NetworkService
+Projects/Navigations/AppNavigation
+Projects/MainAssembly/AppAssembly
 Projects/Shared/Logging
 ```
 
@@ -217,6 +225,10 @@ Typical folder roles:
   - Shared UI components and design system pieces.
 - `Projects/NetworkService`
   - API clients and service wrappers.
+- `Projects/Navigations`
+  - Shared navigation flow modules and route coordination.
+- `Projects/MainAssembly`
+  - Root composition modules that assemble screens, flows, and dependencies.
 - `Projects/Shared`
   - Utilities, helpers, extensions, and logging.
 
